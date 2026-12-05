@@ -1,0 +1,38 @@
+{
+  "name": "travio-fe-mavericks",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.24.0",
+    "gsap": "^3.15.1",
+    "i18next": "^25.8.0",
+    "lightningcss": "^1.31.1",
+    "lucide-react": "^0.562.0",
+    "next": "^16.1.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^16.5.3",
+    "react-icons": "^5.5.0",
+    "swiper": "^12.0.3",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.9",
+    "@types/react": "^19.2.9",
+    "@types/react-dom": "^19.2.3",
+    "autoprefixer": "^10.4.23",
+    "postcss": "^8.5.6",
+    "typescript": "5.9.3"
+  }
+}

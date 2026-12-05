@@ -1,0 +1,20 @@
+{
+  "title": "Detailed Itinerary",
+  "days": [
+    {
+      "day": 1,
+      "title": "Arrival & Beach Relaxation",
+      "description": "Arrive at the destination, check into the hotel, and enjoy a relaxing evening at the beach."
+    },
+    {
+      "day": 2,
+      "title": "Local Sightseeing",
+      "description": "Explore nearby attractions, local markets, and cultural landmarks."
+    },
+    {
+      "day": 3,
+      "title": "Adventure Activities",
+      "description": "Participate in adventure sports and outdoor activities planned for the day."
+    }
+  ]
+}

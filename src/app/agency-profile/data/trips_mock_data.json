@@ -1,0 +1,181 @@
+{
+  "pastTrips": [
+    {
+      "id": "trip_001",
+      "tourismName": "Himalayan Adventure 2024",
+      "location": "Manali, Himachal Pradesh",
+      "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 7,
+        "startDate": "2024-09-15",
+        "endDate": "2024-09-22"
+      },
+      "groupSize": 6,
+      "highlights": [
+        "Rohtang Pass",
+        "Hadimba Temple",
+        "Mall Road"
+      ],
+      "rating": 4.8,
+      "totalCost": 28500,
+      "description": "Scenic mountain trek with breathtaking views and cultural experiences",
+      "visited": true
+    },
+    {
+      "id": "trip_002",
+      "tourismName": "Goa Beach Escape",
+      "location": "Goa",
+      "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 5,
+        "startDate": "2024-08-01",
+        "endDate": "2024-08-06"
+      },
+      "groupSize": 4,
+      "highlights": [
+        "Baga Beach",
+        "Fort Aguada",
+        "Spice Plantation"
+      ],
+      "rating": 4.5,
+      "totalCost": 18000,
+      "description": "Tropical paradise with golden beaches and vibrant nightlife",
+      "visited": true
+    },
+    {
+      "id": "trip_003",
+      "tourismName": "Kerala Backwaters",
+      "location": "Kochi & Alleppey, Kerala",
+      "image": "https://images.unsplash.com/photo-1489749798305-4fea3ba63d60?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 6,
+        "startDate": "2024-07-10",
+        "endDate": "2024-07-16"
+      },
+      "groupSize": 5,
+      "highlights": [
+        "Houseboat Cruise",
+        "Chinese Fishing Nets",
+        "Spice Markets"
+      ],
+      "rating": 4.9,
+      "totalCost": 22000,
+      "description": "Serene backwaters journey with traditional Kerala cuisine",
+      "visited": true
+    },
+    {
+      "id": "trip_004",
+      "tourismName": "Rajasthan Heritage Tour",
+      "location": "Jaipur, Rajasthan",
+      "image": "https://images.unsplash.com/photo-1564507592333-c60657eea523?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 4,
+        "startDate": "2024-06-20",
+        "endDate": "2024-06-24"
+      },
+      "groupSize": 8,
+      "highlights": [
+        "City Palace",
+        "Hawa Mahal",
+        "Jantar Mantar"
+      ],
+      "rating": 4.6,
+      "totalCost": 16000,
+      "description": "Cultural immersion in the Pink City with historical monuments",
+      "visited": true
+    }
+  ],
+  "upcomingTrips": [
+    {
+      "id": "trip_101",
+      "tourismName": "Kashmir Paradise",
+      "location": "Srinagar & Gulmarg, Kashmir",
+      "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 8,
+        "startDate": "2025-03-10",
+        "endDate": "2025-03-18"
+      },
+      "groupSize": 7,
+      "highlights": [
+        "Dal Lake Houseboat",
+        "Gulmarg Skiing",
+        "Pahalgam Valley"
+      ],
+      "estimatedCost": 35000,
+      "description": "Paradise on earth with stunning landscapes and adventure activities",
+      "status": "booked",
+      "daysUntilTrip": 77
+    },
+    {
+      "id": "trip_102",
+      "tourismName": "Meghalaya Monsoon Trek",
+      "location": "Shillong & Cherrapunji, Meghalaya",
+      "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 5,
+        "startDate": "2025-05-15",
+        "endDate": "2025-05-20"
+      },
+      "groupSize": 6,
+      "highlights": [
+        "Khasi Hills",
+        "Living Root Bridges",
+        "Seven Sisters Waterfall"
+      ],
+      "estimatedCost": 24000,
+      "description": "Experience the wettest place on earth with lush green landscapes",
+      "status": "planned",
+      "daysUntilTrip": 142
+    },
+    {
+      "id": "trip_103",
+      "tourismName": "Ladakh High Altitude Adventure",
+      "location": "Leh & Ladakh",
+      "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 10,
+        "startDate": "2025-07-20",
+        "endDate": "2025-07-30"
+      },
+      "groupSize": 5,
+      "highlights": [
+        "Pangong Lake",
+        "Khardung La Pass",
+        "Magnetic Hill",
+        "Nubra Valley"
+      ],
+      "estimatedCost": 42000,
+      "description": "Ultimate high-altitude experience with surreal mountain scenery",
+      "status": "confirmed",
+      "daysUntilTrip": 208
+    },
+    {
+      "id": "trip_104",
+      "tourismName": "Arunachal Pradesh Explorer",
+      "location": "Itanagar & Tawang, Arunachal Pradesh",
+      "image": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop",
+      "duration": {
+        "days": 9,
+        "startDate": "2025-09-05",
+        "endDate": "2025-09-14"
+      },
+      "groupSize": 4,
+      "highlights": [
+        "Tawang Monastery",
+        "Bumla Pass",
+        "Sela Pass",
+        "War Museum"
+      ],
+      "estimatedCost": 38000,
+      "description": "Remote northeastern frontier with pristine nature and Buddhist culture",
+      "status": "planned",
+      "daysUntilTrip": 255
+    }
+  ],
+  "metadata": {
+    "lastUpdated": "2025-12-24T08:37:19.418473",
+    "totalPastTrips": 4,
+    "totalUpcomingTrips": 4
+  }
+}

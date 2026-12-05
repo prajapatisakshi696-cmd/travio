@@ -1,0 +1,21 @@
+.section { margin-top:30px; padding:21px; border:1px solid #dfebe8; border-radius:18px; background:#fff; box-shadow:0 12px 30px -28px rgba(13,54,65,.55); }
+.heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:13px; }
+.heading p { margin:0 0 4px; color:#188d87; font-size:9px; font-weight:800; letter-spacing:.13em; }
+.heading h2 { margin:0; color:#173f4b; font-size:19px; }
+.heading > span { padding:6px 9px; border-radius:999px; background:#eff8f5; color:#35817a; font-size:10px; font-weight:700; }
+.list { display:grid; }
+.request { display:flex; align-items:center; gap:12px; padding:13px 0; border-top:1px solid #edf2f1; }
+.avatar { display:grid; width:37px; height:37px; flex:none; place-items:center; border-radius:50%; background:linear-gradient(135deg,#c7eee5,#e3f4f0); color:#1b706f; font-size:14px; font-weight:800; }
+.details { display:grid; flex:1; gap:3px; min-width:0; }
+.details strong { color:#254951; font-size:12px; }
+.details > span { color:#839195; font-size:10px; }
+.details small { display:flex; align-items:center; gap:4px; color:#648085; font-size:10px; }
+.actions { display:flex; gap:7px; }
+.actions button { display:inline-flex; align-items:center; gap:5px; padding:8px 10px; border:1px solid #bee4d8; border-radius:8px; background:#eff9f5; color:#24735f; font:inherit; font-size:10px; font-weight:700; cursor:pointer; }
+.actions .decline { border-color:#f0d5d3; background:#fff7f6; color:#a85a55; }
+.actions button:disabled { opacity:.55; cursor:wait; }
+.status { display:inline-flex; align-items:center; gap:5px; padding:6px 9px; border-radius:999px; font-size:10px; font-weight:700; text-transform:capitalize; }
+.accepted { background:#eff9f5; color:#26775e; }
+.declined { background:#fff3f2; color:#ad625e; }
+.error { margin:0 0 10px; color:#a64e49; font-size:11px; }
+@media(max-width:560px) { .section { padding:16px; } .request { align-items:flex-start; flex-wrap:wrap; } .details { min-width:calc(100% - 55px); } .actions,.status { margin-left:49px; } }

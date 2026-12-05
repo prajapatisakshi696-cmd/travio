@@ -1,0 +1,23 @@
+{
+  "title": "Similar Trips",
+  "trips": [
+    {
+      "name": "Goa Beach Escape",
+      "duration": "7 days",
+      "price": "₹1200",
+      "thumbnail": "/images/goa.jpg"
+    },
+    {
+      "name": "Thailand Culture Tour",
+      "duration": "9 days",
+      "price": "₹1800",
+      "thumbnail": "/images/thailand.jpg"
+    },
+    {
+      "name": "Vietnam Explorer",
+      "duration": "10 days",
+      "price": "₹1600",
+      "thumbnail": "/images/vietnam.jpg"
+    }
+  ]
+}

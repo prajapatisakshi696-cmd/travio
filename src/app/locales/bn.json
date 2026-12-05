@@ -1,0 +1,16 @@
+{
+  "select_language": "ভাষা নির্বাচন করুন",
+  "welcome": "ট্রাভিওতে আপনাকে স্বাগতম! ভারত জুড়ে অসাধারণ গন্তব্য অন্বেষণ করুন।",
+  "home": "হোম",
+  "about": "আমাদের সম্পর্কে",
+  "destinations": "গন্তব্য",
+  "bookings": "বুকিং",
+  "profile": "প্রোফাইল",
+  "search_placeholder": "গন্তব্য খুঁজুন...",
+  "popular_destinations": "জনপ্রিয় গন্তব্য",
+  "trending_now": "এখন ট্রেন্ডিং",
+  "book_now": "এখনই বুক করুন",
+  "explore_more": "আরও দেখুন",
+  "reviews": "পর্যালোচনা",
+  "rating": "রেটিং"
+}

@@ -1,0 +1,36 @@
+.header { animation: nav-arrive .55s cubic-bezier(.2,.75,.25,1) both; }
+.brand { position:relative; display:inline-flex; align-items:center; transition:color .2s ease,transform .25s ease; }
+.brand:hover { transform:translateY(-1px); color:#147f82; }
+.brand span { color:#35c2c0 !important; transition:color .2s ease; }
+.brand:hover span { color:#168b8a !important; }
+.navLink { position:relative; display:inline-flex; min-height:42px; align-items:center; }
+.navLink::after { position:absolute; right:0; bottom:4px; left:0; height:2px; border-radius:999px; background:linear-gradient(90deg,#35c2c0,#168b8a); content:""; transform:scaleX(0); transform-origin:left; transition:transform .24s cubic-bezier(.2,.7,.2,1); }
+.navLink:hover::after,.navLinkActive::after { transform:scaleX(1); }
+.navLinkActive { color:#173f4b !important; }
+.notification { display:grid; width:35px; height:35px; place-items:center; border-radius:50%; transition:background .2s ease,color .2s ease,transform .2s ease; }
+.notification:hover { transform:translateY(-2px); background:#fff5d8; }
+.notification:hover svg { animation:bell-nudge .45s ease; }
+.profileButton { transition:background .2s ease,transform .2s ease,color .2s ease; }
+.profileButton:hover { transform:translateY(-1px); }
+.profileMenu { transform-origin:top right; animation:menu-pop .2s cubic-bezier(.2,.8,.2,1) both; }
+.profileMenu a,.profileMenu button { transition:background .18s ease,padding-left .18s ease,color .18s ease; }
+.profileMenu a:hover,.profileMenu button:hover { padding-left:20px; }
+.menuToggle { display:grid; width:40px; height:40px; place-items:center; border-radius:11px; transition:background .2s ease,color .2s ease,transform .2s ease; }
+.menuToggle:hover { transform:rotate(3deg); background:#e5f4f1; color:#147f82; }
+.menuToggle svg { animation:icon-pop .18s ease both; }
+.mobilePanel { transform-origin:top; animation:mobile-panel-in .24s cubic-bezier(.2,.8,.2,1) both; }
+.mobileLink { position:relative; display:flex; align-items:center; padding:4px 0; }
+.mobileLink::after { width:0; height:2px; margin-left:8px; border-radius:2px; background:#35c2c0; content:""; transition:width .2s ease; }
+.mobileLink:hover::after,.mobileLink[aria-current="page"]::after { width:18px; }
+.mobileLink[aria-current="page"] { color:#147f82 !important; }
+
+@keyframes nav-arrive { from { opacity:0; transform:translateY(-9px); } to { opacity:1; transform:translateY(0); } }
+@keyframes menu-pop { from { opacity:0; transform:translateY(-5px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes mobile-panel-in { from { opacity:0; transform:scaleY(.96); } to { opacity:1; transform:scaleY(1); } }
+@keyframes icon-pop { from { opacity:.55; transform:scale(.82) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(0); } }
+@keyframes bell-nudge { 0%,100% { transform:rotate(0); } 25% { transform:rotate(13deg); } 55% { transform:rotate(-11deg); } 78% { transform:rotate(5deg); } }
+
+@media(prefers-reduced-motion:reduce) {
+  .header,.profileMenu,.mobilePanel,.menuToggle svg { animation:none; }
+  .brand,.navLink::after,.notification,.profileButton,.profileMenu a,.profileMenu button,.menuToggle,.mobileLink::after { transition:none; }
+}

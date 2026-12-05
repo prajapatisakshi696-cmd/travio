@@ -1,0 +1,20 @@
+.card { min-width:0; overflow:hidden; border:1px solid #dfe9e8; border-radius:19px; background:#fff; box-shadow:0 12px 32px -29px rgba(16,52,64,.65); transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+.card:hover { transform:translateY(-5px); border-color:#a8d9d4; box-shadow:0 22px 40px -27px rgba(16,74,82,.36); }
+.cover { position:relative; height:190px; overflow:hidden; background:#dce9e7; }
+.cover img { object-fit:cover; transition:transform .65s ease; }
+.card:hover .cover img { transform:scale(1.06); }
+.scrim { position:absolute; inset:0; background:linear-gradient(180deg,rgba(9,31,42,.04),rgba(9,31,42,.04) 35%,rgba(9,31,42,.72)); }
+.status { position:absolute; top:12px; right:12px; padding:6px 9px; border:1px solid rgba(255,255,255,.55); border-radius:999px; background:rgba(255,255,255,.94); font-size:9px; font-weight:750; backdrop-filter:blur(8px); }
+.upcoming { color:#147c79; }.ongoing { color:#9b6c1a; }.past { color:#61747a; }.drafts { color:#7560a6; }
+.coverText { position:absolute; right:15px; bottom:14px; left:15px; color:#fff; }
+.coverText p { margin:0 0 4px; color:rgba(255,255,255,.8); font-size:10px; font-weight:600; }
+.coverText h3 { overflow:hidden; margin:0; font-size:17px; font-weight:750; letter-spacing:-.02em; text-overflow:ellipsis; white-space:nowrap; }
+.body { padding:14px; }
+.dates { display:flex; align-items:center; gap:6px; margin:0; color:#61757b; font-size:10px; }
+.dates svg { color:#168b8a; }.dates span { color:#a4b1b3; }
+.services { display:flex; gap:14px; margin-top:13px; padding-top:12px; border-top:1px solid #edf1f0; }
+.services > span { display:flex; align-items:center; gap:5px; font-size:9px; font-weight:650; }
+.included { color:#397c74; }.unavailable { color:#b4bfc1; }
+.openTrip { display:flex; width:100%; min-height:36px; align-items:center; justify-content:center; gap:7px; margin-top:14px; border:1px solid #d9e9e6; border-radius:9px; background:#f7fbfa; color:#176f70; font:inherit; font-size:10px; font-weight:750; cursor:pointer; transition:background .2s ease,color .2s ease,border .2s ease; }
+.openTrip:hover { border-color:#173f4b; background:#173f4b; color:white; }
+@media(prefers-reduced-motion:reduce) { .card,.cover img,.openTrip { transition:none; } }
