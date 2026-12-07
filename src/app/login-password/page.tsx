@@ -32,7 +32,8 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ emailOrPhone, password, rememberMe }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
+      if (!result) throw new Error("Login service returned an invalid response. Check the deployment database configuration.");
       if (!response.ok) throw new Error(result.error || "Login failed. Please try again.");
       router.push("/landing");
       router.refresh();

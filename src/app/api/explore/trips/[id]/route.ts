@@ -7,7 +7,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   if (!/^\d+$/.test(id)) return NextResponse.json({ error: "Trip not found." }, { status: 404 });
   try {
-    const trip = getExploreTrip(Number(id));
+    const trip = await getExploreTrip(Number(id));
     if (!trip) return NextResponse.json({ error: "Trip not found." }, { status: 404 });
     return NextResponse.json({ trip });
   } catch {

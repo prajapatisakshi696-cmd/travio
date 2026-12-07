@@ -17,11 +17,11 @@ export async function POST(request: Request) {
   try {
     const user = await createUser(name, email, password);
     if (!user) return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
-    const session = issueSession(user.id);
+    const session = await issueSession(user.id);
     const response = NextResponse.json({ user }, { status: 201 });
     response.cookies.set(sessionCookieName, session.token, { ...sessionCookieOptions, maxAge: session.maxAge });
     return response;
   } catch {
-    return NextResponse.json({ error: "Account creation failed. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "Account service is unavailable. Check the production database connection and try again." }, { status: 503 });
   }
 }

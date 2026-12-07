@@ -7,12 +7,12 @@ export const runtime = "nodejs";
 
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   const token = (await cookies()).get(sessionCookieName)?.value;
-  const user = token ? findSessionUser(token) : null;
+  const user = token ? await findSessionUser(token) : null;
   if (!user) return NextResponse.json({ error: "Sign in to request a place." }, { status: 401 });
   const { id } = await context.params;
   if (!/^\d+$/.test(id)) return NextResponse.json({ error: "Trip not found." }, { status: 404 });
   try {
-    const result = requestToJoinTrip(Number(id), user.id);
+    const result = await requestToJoinTrip(Number(id), user.id);
     if (result === "requested") return NextResponse.json({ status: result }, { status: 201 });
     const errors = {
       "not-found": [404, "Trip not found."], "own-trip": [400, "You already host this trip."],

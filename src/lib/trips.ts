@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getDatabase } from "@/lib/auth";
+import { execute, queryOne, queryRows } from "@/lib/database";
 
 export type TripActivity = { activity: string; date: string };
 export type UserTrip = {
@@ -60,15 +60,15 @@ function toUserTrip(row: TripRow): UserTrip {
   };
 }
 
-export function listUserTrips(userId: number): UserTrip[] {
-  const rows = getDatabase().prepare(`
+export async function listUserTrips(userId: number): Promise<UserTrip[]> {
+  const rows = await queryRows<TripRow>(`
     SELECT id, title, destination, start_date, end_date, status, image, activities_json, max_travelers
     FROM trips WHERE user_id = ? ORDER BY start_date ASC, id DESC
-  `).all(userId) as unknown as TripRow[];
+  `, userId);
   return rows.map(toUserTrip);
 }
 
-export function createUserTrip(input: {
+export async function createUserTrip(input: {
   userId: number;
   title: string;
   destination: string;
@@ -76,22 +76,22 @@ export function createUserTrip(input: {
   endDate: string;
   activities: TripActivity[];
   maxTravelers: number;
-}): UserTrip {
+}): Promise<UserTrip> {
   const today = new Date().toISOString().slice(0, 10);
   const status: UserTrip["status"] = input.startDate > today ? "upcoming" : input.endDate < today ? "past" : "ongoing";
-  const result = getDatabase().prepare(`
+  const result = await execute(`
     INSERT INTO trips (user_id, title, destination, start_date, end_date, status, image, activities_json, max_travelers)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(input.userId, input.title, input.destination, input.startDate, input.endDate, status, destinationImage(input.destination), JSON.stringify(input.activities), input.maxTravelers);
-  const row = getDatabase().prepare(`
+  `, [input.userId, input.title, input.destination, input.startDate, input.endDate, status, destinationImage(input.destination), JSON.stringify(input.activities), input.maxTravelers], true);
+  const row = await queryOne<TripRow>(`
     SELECT id, title, destination, start_date, end_date, status, image, activities_json, max_travelers
     FROM trips WHERE id = ? AND user_id = ?
-  `).get(Number(result.lastInsertRowid), input.userId) as TripRow;
+  `, result.lastInsertRowid, input.userId) as TripRow;
   return toUserTrip(row);
 }
 
-function withParticipants(row: TripRow & { host_user_id:number; host_name:string; participant_count:number }): ExploreTrip {
-  return { ...toUserTrip(row), hostUserId:row.host_user_id, hostName:row.host_name, participantCount:row.participant_count };
+function withParticipants(row: TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string }): ExploreTrip {
+  return { ...toUserTrip(row), hostUserId:Number(row.host_user_id), hostName:row.host_name, participantCount:Number(row.participant_count) };
 }
 
 const exploreTripQuery = `
@@ -103,47 +103,46 @@ const exploreTripQuery = `
   FROM trips JOIN users ON users.id = trips.user_id
 `;
 
-export function listExploreTrips(currentUserId?: number): ExploreTrip[] {
+export async function listExploreTrips(currentUserId?: number): Promise<ExploreTrip[]> {
   const sql = `${exploreTripQuery} WHERE trips.status = 'upcoming' ${currentUserId ? "AND trips.user_id != ?" : ""} ORDER BY trips.start_date ASC, trips.id DESC`;
-  const rows = (currentUserId ? getDatabase().prepare(sql).all(currentUserId) : getDatabase().prepare(sql).all()) as unknown as (TripRow & { host_user_id:number; host_name:string; participant_count:number })[];
+  const rows = (currentUserId ? await queryRows(sql, currentUserId) : await queryRows(sql)) as (TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string })[];
   return rows.map(withParticipants);
 }
 
-export function getExploreTrip(id: number): ExploreTrip | null {
-  const row = getDatabase().prepare(`${exploreTripQuery} WHERE trips.id = ?`).get(id) as (TripRow & { host_user_id:number; host_name:string; participant_count:number }) | undefined;
+export async function getExploreTrip(id: number): Promise<ExploreTrip | null> {
+  const row = await queryOne<TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string }>(`${exploreTripQuery} WHERE trips.id = ?`, id);
   return row ? withParticipants(row) : null;
 }
 
-export function requestToJoinTrip(tripId:number,userId:number): "requested" | "not-found" | "own-trip" | "already-requested" | "full" | "not-upcoming" {
-  const db = getDatabase();
-  const trip = db.prepare("SELECT user_id, status, max_travelers FROM trips WHERE id = ?").get(tripId) as { user_id:number; status:UserTrip["status"]; max_travelers:number } | undefined;
+export async function requestToJoinTrip(tripId:number,userId:number): Promise<"requested" | "not-found" | "own-trip" | "already-requested" | "full" | "not-upcoming"> {
+  const trip = await queryOne<{ user_id:number; status:UserTrip["status"]; max_travelers:number }>("SELECT user_id, status, max_travelers FROM trips WHERE id = ?", tripId);
   if (!trip) return "not-found";
   if (trip.user_id === userId) return "own-trip";
   if (trip.status !== "upcoming") return "not-upcoming";
-  const existing = db.prepare("SELECT 1 FROM trip_participants WHERE trip_id = ? AND user_id = ?").get(tripId,userId);
+  const existing = await queryOne("SELECT 1 FROM trip_participants WHERE trip_id = ? AND user_id = ?", tripId,userId);
   if (existing) return "already-requested";
-  const count = db.prepare("SELECT COUNT(*) AS count FROM trip_participants WHERE trip_id = ? AND status IN ('requested','accepted')").get(tripId) as { count:number };
-  if (count.count >= trip.max_travelers - 1) return "full";
-  db.prepare("INSERT INTO trip_participants (trip_id, user_id, status) VALUES (?, ?, 'requested')").run(tripId,userId);
+  const count = await queryOne<{ count:number }>("SELECT COUNT(*) AS count FROM trip_participants WHERE trip_id = ? AND status IN ('requested','accepted')", tripId) as { count:number };
+  if (Number(count.count) >= trip.max_travelers - 1) return "full";
+  await execute("INSERT INTO trip_participants (trip_id, user_id, status) VALUES (?, ?, 'requested')", [tripId,userId]);
   return "requested";
 }
 
-export function listTripJoinRequests(hostId: number): TripJoinRequest[] {
-  return getDatabase().prepare(`
-    SELECT trip_participants.id, trips.id AS tripId, trips.title AS tripName, trips.destination,
-      users.name AS travelerName, users.email AS travelerEmail, trip_participants.status,
-      trip_participants.created_at AS createdAt
+export async function listTripJoinRequests(hostId: number): Promise<TripJoinRequest[]> {
+  return queryRows<TripJoinRequest>(`
+    SELECT trip_participants.id, trips.id AS "tripId", trips.title AS "tripName", trips.destination,
+      users.name AS "travelerName", users.email AS "travelerEmail", trip_participants.status,
+      trip_participants.created_at AS "createdAt"
     FROM trip_participants
     JOIN trips ON trips.id = trip_participants.trip_id
     JOIN users ON users.id = trip_participants.user_id
     WHERE trips.user_id = ? ORDER BY trip_participants.created_at DESC
-  `).all(hostId) as unknown as TripJoinRequest[];
+  `, hostId);
 }
 
-export function updateTripJoinRequest(requestId: number, hostId: number, status: "accepted" | "declined"): boolean {
-  const result = getDatabase().prepare(`
+export async function updateTripJoinRequest(requestId: number, hostId: number, status: "accepted" | "declined"): Promise<boolean> {
+  const result = await execute(`
     UPDATE trip_participants SET status = ?
     WHERE id = ? AND status = 'requested' AND trip_id IN (SELECT id FROM trips WHERE user_id = ?)
-  `).run(status, requestId, hostId);
+  `, [status, requestId, hostId], true);
   return result.changes > 0;
 }

@@ -18,7 +18,9 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Authentication
 
-Password signup and login use a local SQLite database at `.data/travio.sqlite` by default. The database directory is created automatically and is excluded from Git. Set `TRAVIO_AUTH_DB_PATH` to a persistent database file path when running the app elsewhere. Node.js 22.5 or newer is required for the built-in SQLite module.
+Password signup and login use a local SQLite database at `.data/travio.sqlite` during local development. On Vercel, configure `DATABASE_URL` (or `POSTGRES_URL`) with a hosted PostgreSQL connection string; Vercel Functions have a read-only filesystem, so a local SQLite file cannot persist there. A Neon Postgres integration from the Vercel Marketplace can provision the database and add its connection variable to the project. Add the variable for the Production environment (and Preview if needed), then redeploy. Never commit the connection string; `.env` files are ignored by Git.
+
+The production database starts with empty tables. Accounts and trips created in local SQLite are not copied to Postgres, so users will need to create an account on the deployed site unless you explicitly migrate existing data.
 
 OTP, social sign-in, and password reset delivery need external providers and are not configured in this project yet.
 

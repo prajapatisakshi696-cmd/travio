@@ -5,7 +5,11 @@ import { findSessionUser, sessionCookieName } from "@/lib/auth";
 export const runtime = "nodejs";
 
 export async function GET() {
-  const token = (await cookies()).get(sessionCookieName)?.value;
-  const user = token ? findSessionUser(token) : null;
-  return NextResponse.json({ user });
+  try {
+    const token = (await cookies()).get(sessionCookieName)?.value;
+    const user = token ? await findSessionUser(token) : null;
+    return NextResponse.json({ user });
+  } catch {
+    return NextResponse.json({ error: "Authentication service is unavailable. Check the database configuration." }, { status: 503 });
+  }
 }

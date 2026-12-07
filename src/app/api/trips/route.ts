@@ -13,14 +13,14 @@ function validDate(value: unknown): value is string {
 
 async function currentUser() {
   const token = (await cookies()).get(sessionCookieName)?.value;
-  return token ? findSessionUser(token) : null;
+  return token ? await findSessionUser(token) : null;
 }
 
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in to view your trips." }, { status: 401 });
   try {
-    return NextResponse.json({ trips: listUserTrips(user.id) });
+    return NextResponse.json({ trips: await listUserTrips(user.id) });
   } catch {
     return NextResponse.json({ error: "Could not load trips. Please try again." }, { status: 500 });
   }
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const trip = createUserTrip({ userId: user.id, title, destination, startDate, endDate, activities, maxTravelers });
+    const trip = await createUserTrip({ userId: user.id, title, destination, startDate, endDate, activities, maxTravelers });
     return NextResponse.json({ trip }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Could not save this trip. Please try again." }, { status: 500 });
