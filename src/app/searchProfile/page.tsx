@@ -59,7 +59,7 @@ export default function SearchProfile() {
   const clearFilters=()=>{setQuery("");setTab("all");setStyle("");setInterest("");setHorizon("");setGroupLimit(20);};
 
   return <main ref={pageRef} className={styles.page}>
-    <header className={styles.intro}><div><p className={styles.eyebrow}><Compass size={15}/> FIND YOUR NEXT TRAVEL CREW</p><h1>Discover trips worth taking.</h1><p className={styles.introText}>Real plans from Travio travelers. Find a crew, explore the details, and request a place.</p></div><label className={styles.search}><Search size={18}/><input aria-label="Search trips" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search destinations or activities"/></label></header>
+    <header className={styles.intro}><div><p className={styles.eyebrow}><Compass size={15}/> FIND YOUR NEXT TRAVEL CREW</p><h1>Discover trips worth taking.</h1><p className={styles.introText}>Browse traveler plans and clearly marked sample itineraries, find your crew, and request a place.</p></div><label className={styles.search}><Search size={18}/><input aria-label="Search trips" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search destinations or activities"/></label></header>
 
     <div className={styles.layout}>
       <aside className={styles.filters}><div className={styles.filterHeading}><h2><SlidersHorizontal size={16}/> Refine trips</h2><button type="button" onClick={clearFilters}>Reset</button></div>

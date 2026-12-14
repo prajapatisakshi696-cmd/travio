@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "seed:demo": "node scripts/seed-demo-trips.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

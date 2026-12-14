@@ -22,6 +22,8 @@ Password signup and login use a local SQLite database at `.data/travio.sqlite` d
 
 The production database starts with empty tables. Accounts and trips created in local SQLite are not copied to Postgres, so users will need to create an account on the deployed site unless you explicitly migrate existing data.
 
+To add clearly labeled demo trips to the configured database, run `npm run seed:demo`. Without `DATABASE_URL` or `POSTGRES_URL`, this seeds the local SQLite database; with one of those variables set, it seeds the connected Postgres database. The script is idempotent and only creates fictional hosts marked as demo accounts.
+
 OTP, social sign-in, and password reset delivery need external providers and are not configured in this project yet.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
