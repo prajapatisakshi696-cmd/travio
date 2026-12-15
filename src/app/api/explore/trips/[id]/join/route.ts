@@ -14,9 +14,11 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   try {
     const result = await requestToJoinTrip(Number(id), user.id);
     if (result === "requested") return NextResponse.json({ status: result }, { status: 201 });
+    if (result === "already-requested" || result === "already-joined") {
+      return NextResponse.json({ status: result });
+    }
     const errors = {
       "not-found": [404, "Trip not found."], "own-trip": [400, "You already host this trip."],
-      "already-requested": [409, "You have already requested to join this trip."],
       full: [409, "This trip has no places left."], "not-upcoming": [409, "This trip is no longer open for requests."],
     } as const;
     const [status, error] = errors[result];

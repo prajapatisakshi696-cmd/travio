@@ -114,16 +114,21 @@ export async function getExploreTrip(id: number): Promise<ExploreTrip | null> {
   return row ? withParticipants(row) : null;
 }
 
-export async function requestToJoinTrip(tripId:number,userId:number): Promise<"requested" | "not-found" | "own-trip" | "already-requested" | "full" | "not-upcoming"> {
+export async function requestToJoinTrip(tripId:number,userId:number): Promise<"requested" | "already-requested" | "already-joined" | "not-found" | "own-trip" | "full" | "not-upcoming"> {
   const trip = await queryOne<{ user_id:number; status:UserTrip["status"]; max_travelers:number }>("SELECT user_id, status, max_travelers FROM trips WHERE id = ?", tripId);
   if (!trip) return "not-found";
   if (trip.user_id === userId) return "own-trip";
   if (trip.status !== "upcoming") return "not-upcoming";
-  const existing = await queryOne("SELECT 1 FROM trip_participants WHERE trip_id = ? AND user_id = ?", tripId,userId);
-  if (existing) return "already-requested";
+  const existing = await queryOne<{ status: "requested" | "accepted" | "declined" }>("SELECT status FROM trip_participants WHERE trip_id = ? AND user_id = ?", tripId,userId);
+  if (existing?.status === "requested") return "already-requested";
+  if (existing?.status === "accepted") return "already-joined";
   const count = await queryOne<{ count:number }>("SELECT COUNT(*) AS count FROM trip_participants WHERE trip_id = ? AND status IN ('requested','accepted')", tripId) as { count:number };
   if (Number(count.count) >= trip.max_travelers - 1) return "full";
-  await execute("INSERT INTO trip_participants (trip_id, user_id, status) VALUES (?, ?, 'requested')", [tripId,userId]);
+  if (existing?.status === "declined") {
+    await execute("UPDATE trip_participants SET status = 'requested', created_at = CURRENT_TIMESTAMP WHERE trip_id = ? AND user_id = ?", [tripId,userId]);
+  } else {
+    await execute("INSERT INTO trip_participants (trip_id, user_id, status) VALUES (?, ?, 'requested')", [tripId,userId]);
+  }
   return "requested";
 }
 
