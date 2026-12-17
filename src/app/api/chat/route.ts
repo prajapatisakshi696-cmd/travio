@@ -1,44 +1,57 @@
 import { NextResponse } from "next/server";
 
-function localTravelReply(message: string) {
-  const text = message.toLowerCase();
-  if (/hello|hi\b|hey|namaste/.test(text)) return "Hi! I can help you explore destinations, find travel companions, and plan your next trip. What are you thinking of?";
-  if (/safe|safety|secure|scam/.test(text)) return "A few good habits: review traveler profiles, keep plans and messages on Travio, share your itinerary with someone you trust, and meet in a public place first.";
-  if (/budget|cheap|afford/.test(text)) return "For a budget-friendly trip, travel in shoulder season, compare transport options early, and pick a daily spend limit. Tell me your destination and number of days and I can help sketch a plan.";
-  if (/weekend|2 day|two day|short trip/.test(text)) return "For a weekend getaway, choose one base, keep travel time short, and plan one main activity each day. Which city are you starting from, and what kind of place do you enjoy?";
-  if (/plan|itinerary|trip|destination|where|travel/.test(text)) return "I can help shape a trip around your destination, dates, budget, and travel style. Where would you like to go, and when are you hoping to travel?";
-  return "I’m your Travio travel assistant. Ask me about destinations, trip planning, budgets, or traveling safely with a group.";
-}
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   let message: string;
+  let threadId: string;
   try {
     const body = await request.json();
     message = typeof body?.msg === "string" ? body.msg.trim() : "";
+    threadId = typeof body?.thread_id === "string" ? body.thread_id : "";
   } catch {
     return NextResponse.json({ error: "Please send a valid message." }, { status: 400 });
   }
 
   if (!message) return NextResponse.json({ error: "Message cannot be empty." }, { status: 400 });
   if (message.length > 1000) return NextResponse.json({ error: "Please keep your message under 1,000 characters." }, { status: 413 });
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(threadId)) {
+    return NextResponse.json({ error: "Please refresh the page and try again." }, { status: 400 });
+  }
+
+  const isVercel = process.env.VERCEL === "1";
+  const backendUrl = process.env.CHATBOT_BACKEND_URL || (isVercel ? "" : "http://127.0.0.1:5000");
+  if (!backendUrl) {
+    return NextResponse.json(
+      { error: "Chatbot backend is not configured. Set CHATBOT_BACKEND_URL in Vercel." },
+      { status: 503 },
+    );
+  }
 
   try {
-    const response = await fetch("http://127.0.0.1:5000/get", {
+    const timeoutMs = Number(process.env.CHATBOT_TIMEOUT_MS) || 55000;
+    const response = await fetch(`${backendUrl.replace(/\/$/, "")}/get`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ msg: message }),
-      signal: AbortSignal.timeout(1800),
+      body: JSON.stringify({ msg: message, thread_id: threadId }),
+      signal: AbortSignal.timeout(timeoutMs),
       cache: "no-store",
     });
 
-    if (response.ok) {
-      const data = await response.json();
-      const reply = typeof data?.reply === "string" ? data.reply : typeof data?.response === "string" ? data.response : "";
-      if (reply.trim()) return NextResponse.json({ reply: reply.trim() });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = typeof data?.error === "string" ? data.error : "The chatbot backend could not answer.";
+      return NextResponse.json({ error }, { status: 502 });
     }
-  } catch {
-    // Keep chat usable when the optional local assistant service is offline.
-  }
 
-  return NextResponse.json({ reply: localTravelReply(message) });
+    const reply = typeof data?.reply === "string" ? data.reply : typeof data?.response === "string" ? data.response : "";
+    if (reply.trim()) return NextResponse.json({ reply: reply.trim() });
+    return NextResponse.json({ error: "The chatbot backend returned an empty reply." }, { status: 502 });
+  } catch (error) {
+    console.error("Chatbot backend request failed:", error);
+    return NextResponse.json(
+      { error: "Could not reach the chatbot backend. Check that it is running and CHATBOT_BACKEND_URL is correct." },
+      { status: 502 },
+    );
+  }
 }

@@ -1,30 +1,54 @@
-from langgraph.graph import StateGraph, START, END
-from typing import TypedDict, Annotated
+import os
+from typing import Annotated, TypedDict
+
+from dotenv import load_dotenv
 from langgraph.checkpoint.memory import MemorySaver
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langgraph.graph.message import add_messages
 from groq import Groq
-import os
+from langgraph.graph import END, START, StateGraph
 
+load_dotenv()
 
 groq_api_key = os.getenv("GROQ_API_KEY")
 if not groq_api_key:
     raise RuntimeError("GROQ_API_KEY must be set in the environment before starting the chatbot.")
 client = Groq(api_key=groq_api_key)
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+SYSTEM_PROMPT = (
+    "You are Travio's concise travel assistant. Keep normal replies under 80 words. "
+    "Avoid long introductions, tables, and repeated questions. For trip plans, use at most "
+    "4 short bullets and ask at most one follow-up question. Give more detail only when asked."
+)
+MAX_HISTORY_MESSAGES = 20
 
 class ChatState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
 
 def chat_node(state: ChatState):
-    messages = state["messages"]
-    user_message = messages[-1].content  
-    
+    messages = state["messages"][-MAX_HISTORY_MESSAGES:]
+    groq_messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for message in messages:
+        if isinstance(message, HumanMessage):
+            role = "user"
+        elif isinstance(message, AIMessage):
+            role = "assistant"
+        elif isinstance(message, SystemMessage):
+            role = "system"
+        else:
+            continue
+        if isinstance(message.content, str):
+            groq_messages.append({"role": role, "content": message.content})
+
     completion = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
-        messages=[{"role": "user", "content": user_message}]
+        model=MODEL_NAME,
+        messages=groq_messages,
+        max_completion_tokens=300,
     )
-    
+
     response = completion.choices[0].message.content
+    if not response:
+        raise RuntimeError("Groq returned an empty response.")
     return {"messages": [AIMessage(content=response)]}
 
 checkpointer = MemorySaver()

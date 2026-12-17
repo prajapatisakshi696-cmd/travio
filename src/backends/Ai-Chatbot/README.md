@@ -12,7 +12,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Set your Groq API key in the terminal. Do not put the real key in source code or commit it:
+Put `GROQ_API_KEY` in a local `.env` file at the workspace or repository root, or set it in the terminal. The Python code loads `.env` automatically. Do not put the real key in source code or commit it:
 
 ```powershell
 $env:GROQ_API_KEY = "your-groq-api-key"
@@ -38,4 +38,4 @@ Memory is held by LangGraph's in-memory `MemorySaver`; it is not saved after the
 
 ## Run the web API
 
-`app.py` is the existing Flask endpoint used by the Travio website, and `langgraph_backend.py` contains its graph. Start it separately with `python app.py`; the Next.js API forwards chat requests to `http://127.0.0.1:5000/get` when that local Flask service is running. The standalone CLI has its own graph in `chatbot.py`, so its in-memory session is separate from the website chat.
+`app.py` is the Flask endpoint used by the Travio website, and `langgraph_backend.py` contains its graph. Start it separately with `python app.py`; in another terminal, start Next.js with `npm run dev`. Locally, the Next.js API calls `http://127.0.0.1:5000`. For Vercel, deploy the Flask service using the repository's `render.yaml`, set `GROQ_API_KEY` on that service, and set `CHATBOT_BACKEND_URL` in Vercel to the Render service base URL. Your computer's `.env` file is not copied to either host. The API waits up to 55 seconds by default; optionally set `CHATBOT_TIMEOUT_MS`.

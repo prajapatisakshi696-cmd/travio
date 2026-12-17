@@ -15,6 +15,7 @@ export default function Chat() {
   const [error,setError]=useState("");
   const messagesEndRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLInputElement>(null);
+  const threadIdRef=useRef("");
 
   useEffect(()=>{messagesEndRef.current?.scrollIntoView({behavior:"smooth",block:"end"});},[messages,sending]);
   useEffect(()=>{if(open){const timer=window.setTimeout(()=>inputRef.current?.focus(),120);return()=>window.clearTimeout(timer);}},[open]);
@@ -26,12 +27,13 @@ export default function Chat() {
     if(!text||sending)return;
     setError("");setMessage("");if(!isRetry)setMessages(current=>[...current,{role:"user",text}]);setSending(true);
     try{
-      const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:text})});
+      if(!threadIdRef.current){threadIdRef.current=sessionStorage.getItem("travio-chat-thread")||crypto.randomUUID();sessionStorage.setItem("travio-chat-thread",threadIdRef.current);}
+      const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({msg:text,thread_id:threadIdRef.current})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"Chat service is unavailable.");
       setMessages(current=>[...current,{role:"assistant",text:data.reply||"I can help with trip planning, destinations, and travel tips. What would you like to know?"}]);
-    }catch{
-      setError("I couldn’t reach the travel assistant. Please try again.");
+    }catch(caught){
+      setError(caught instanceof Error ? caught.message : "Could not reach the travel assistant. Please try again.");
     }finally{setSending(false);}
   };
 

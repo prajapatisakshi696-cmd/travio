@@ -4,14 +4,20 @@ import logging
 import os
 from typing import Annotated, TypedDict
 
+from dotenv import load_dotenv
 from groq import Groq
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
+load_dotenv()
+
 MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
-SYSTEM_PROMPT = "You are a helpful assistant."
+SYSTEM_PROMPT = (
+    "You are a helpful, concise assistant. Keep normal replies under 80 words. "
+    "Avoid long introductions and tables. Give more detail only when asked."
+)
 MAX_HISTORY_MESSAGES = 20
 THREAD_ID = "user-1"
 
@@ -62,6 +68,7 @@ def chat_node(state: ChatState) -> dict[str, list[AIMessage]]:
         completion = client.chat.completions.create(
             model=MODEL_NAME,
             messages=groq_messages,
+            max_completion_tokens=300,
         )
         reply = completion.choices[0].message.content
         if not reply:
