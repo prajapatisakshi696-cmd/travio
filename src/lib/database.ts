@@ -10,15 +10,14 @@ const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const cloudRuntime = process.env.VERCEL === "1" || process.env.VERCEL === "true";
 const sql = connectionString ? neon(connectionString) : null;
 let sqlite: DatabaseSync | null = null;
-let schemaReady: Promise<void> = Promise.resolve();
+let schemaReady: Promise<void> | null = null;
 
-if (sql) {
-  schemaReady = initializePostgres();
-} else if (!cloudRuntime) {
+function initializeSqlite() {
   const databasePath = process.env.TRAVIO_AUTH_DB_PATH || path.join(process.cwd(), ".data", "travio.sqlite");
   mkdirSync(path.dirname(databasePath), { recursive: true });
   sqlite = new DatabaseSync(databasePath);
   sqlite.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -96,7 +95,19 @@ async function initializePostgres() {
 
 function requireDatabase() {
   if (cloudRuntime && !sql) throw new Error("Set DATABASE_URL (or POSTGRES_URL) in the Vercel project to enable persistent storage.");
-  if (!sql && !sqlite) throw new Error("No database is configured.");
+}
+
+async function ensureSchema() {
+  requireDatabase();
+  if (!schemaReady) {
+    schemaReady = sql ? initializePostgres() : Promise.resolve().then(initializeSqlite);
+  }
+  try {
+    await schemaReady;
+  } catch (error) {
+    schemaReady = null;
+    throw error;
+  }
 }
 
 function postgresPlaceholders(query: string) {
@@ -105,22 +116,19 @@ function postgresPlaceholders(query: string) {
 }
 
 export async function queryRows<T>(query: string, ...parameters: unknown[]): Promise<T[]> {
-  requireDatabase();
-  await schemaReady;
+  await ensureSchema();
   if (sql) return await sql.query(postgresPlaceholders(query), parameters) as T[];
   return sqlite!.prepare(query).all(...parameters as (string | number | bigint | null | Uint8Array)[]) as T[];
 }
 
 export async function queryOne<T>(query: string, ...parameters: unknown[]): Promise<T | undefined> {
-  requireDatabase();
-  await schemaReady;
+  await ensureSchema();
   if (sql) return (await sql.query(postgresPlaceholders(query), parameters) as T[])[0];
   return sqlite!.prepare(query).get(...parameters as (string | number | bigint | null | Uint8Array)[]) as T | undefined;
 }
 
 export async function execute(query: string, parameters: unknown[] = [], returningId = false): Promise<DbResult> {
-  requireDatabase();
-  await schemaReady;
+  await ensureSchema();
   if (sql) {
     const statement = returningId ? `${query} RETURNING id` : query;
     const rows = await sql.query(postgresPlaceholders(statement), parameters) as { id?: number | string }[];

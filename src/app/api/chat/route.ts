@@ -2,6 +2,26 @@ import { NextResponse } from "next/server";
 
 export const maxDuration = 60;
 
+// Wake the Python service while the visitor is reading the chat welcome.
+export async function GET() {
+  const isVercel = process.env.VERCEL === "1";
+  const backendUrl = process.env.CHATBOT_BACKEND_URL || (isVercel ? "" : "http://127.0.0.1:5000");
+  if (!backendUrl) {
+    return NextResponse.json({ error: "Chatbot backend is not configured." }, { status: 503 });
+  }
+
+  try {
+    const response = await fetch(`${backendUrl.replace(/\/$/, "")}/health`, {
+      signal: AbortSignal.timeout(20000),
+      cache: "no-store",
+    });
+    if (!response.ok) return NextResponse.json({ error: "Chatbot backend is starting." }, { status: 503 });
+    return NextResponse.json({ status: "ready" });
+  } catch {
+    return NextResponse.json({ error: "Chatbot backend is starting." }, { status: 503 });
+  }
+}
+
 export async function POST(request: Request) {
   let message: string;
   let threadId: string;

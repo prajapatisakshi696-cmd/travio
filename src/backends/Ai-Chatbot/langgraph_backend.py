@@ -43,7 +43,7 @@ def chat_node(state: ChatState):
     completion = client.chat.completions.create(
         model=MODEL_NAME,
         messages=groq_messages,
-        max_completion_tokens=300,
+        max_completion_tokens=180,
     )
 
     response = completion.choices[0].message.content

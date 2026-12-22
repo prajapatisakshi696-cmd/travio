@@ -13,12 +13,21 @@ export default function Chat() {
   const [open,setOpen]=useState(false);
   const [sending,setSending]=useState(false);
   const [error,setError]=useState("");
+  const [backendReady,setBackendReady]=useState(false);
   const messagesEndRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLInputElement>(null);
   const threadIdRef=useRef("");
 
   useEffect(()=>{messagesEndRef.current?.scrollIntoView({behavior:"smooth",block:"end"});},[messages,sending]);
   useEffect(()=>{if(open){const timer=window.setTimeout(()=>inputRef.current?.focus(),120);return()=>window.clearTimeout(timer);}},[open]);
+  useEffect(()=>{
+    if(!open||backendReady)return;
+    const controller=new AbortController();
+    void fetch("/api/chat",{signal:controller.signal,cache:"no-store"})
+      .then(response=>{if(response.ok)setBackendReady(true);})
+      .catch(()=>{});
+    return()=>controller.abort();
+  },[open,backendReady]);
   useEffect(()=>{const closeOnEscape=(event:globalThis.KeyboardEvent)=>{if(event.key==="Escape")setOpen(false);};window.addEventListener("keydown",closeOnEscape);return()=>window.removeEventListener("keydown",closeOnEscape);},[]);
 
   const sendMessage=async(event?:FormEvent<HTMLFormElement>,suggested?:string,isRetry=false)=>{
