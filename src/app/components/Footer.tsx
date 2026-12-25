@@ -16,6 +16,7 @@ const quickLinks = [
 const resources = [
   { label: "Travel Tips", href: "/community" },
   { label: "Destination Guide", href: "/explore" },
+  { label: "Travel Agencies", href: "/agency-profile" },
   { label: "FAQ & Support", href: "/support" },
   { label: "Contact", href: "/support" },
   { label: "Plan a trip", href: "/user-profile/plan-trip" },

@@ -32,6 +32,7 @@ export default function Navbar() {
     { name: "My Trips", href: "/my-trips" },
     { name: "Explore Trips", href: "/explore" },
     { name: "Community", href: "/community" },
+    { name: "Agencies", href: "/agency-profile" },
     { name: "Support", href: "/support" },
   ];
  
@@ -39,14 +40,14 @@ export default function Navbar() {
     <header className={`${styles.header} fixed left-0 top-0 z-50 w-full`}>
       <div className="mx-auto w-full border-t-4 border-t-[#35C2C0] border-b border-[#CFE5E1] bg-[#F5FBFA]/90 px-4 shadow-sm backdrop-blur-xl">
         {/* Top bar */}
-        <div className="grid h-[64px] grid-cols-2 items-center px-4 md:h-[70px] md:grid-cols-3 md:px-6">
+        <div className="grid h-[64px] grid-cols-2 items-center px-4 md:h-[70px] md:grid-cols-[1fr_auto_1fr] md:px-6">
           {/* Logo */}
           <div className="flex justify-start">
             <BrandLogo className={`${styles.brand} text-2xl font-bold`} markSize={39} />
           </div>
  
           {/* Center navigation (Desktop only) */}
-          <nav className="hidden justify-center gap-8 md:flex" aria-label="Main navigation">
+          <nav className="hidden justify-center gap-3 lg:gap-7 md:flex" aria-label="Main navigation">
             {NAV_LINKS.map(({ name, href }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
               return (
@@ -55,7 +56,7 @@ export default function Navbar() {
                   href={href}
                   onClick={() => setOpen(false)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`${styles.navLink} text-sm font-medium transition ${isActive ? styles.navLinkActive : "text-gray-500 hover:text-[#173F4B]"}`}
+                  className={`${styles.navLink} ${name === "Agencies" ? "hidden lg:inline-flex" : ""} text-sm font-medium transition ${isActive ? styles.navLinkActive : "text-gray-500 hover:text-[#173F4B]"}`}
                 >
                   {name}
                 </Link>
@@ -129,7 +130,7 @@ export default function Navbar() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  aria-current={pathname === link.href ? "page" : undefined}
+                  aria-current={pathname === link.href || pathname.startsWith(`${link.href}/`) ? "page" : undefined}
                   className={`${styles.mobileLink} text-sm font-medium text-gray-700 transition hover:text-[#173F4B]`}
                   onClick={() => setOpen(false)}
                 >
