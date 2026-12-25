@@ -8,6 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Travio | Explore the World",
   description: "Your gateway to unforgettable travel experiences.",
+  icons: { icon: "/travio-mark.svg" },
 };
 
 export default function RootLayout({

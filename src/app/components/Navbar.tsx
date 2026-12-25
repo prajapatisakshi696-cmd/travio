@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X, Bell, ChevronDown, UserRound, MapPinned, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
+import BrandLogo from "./BrandLogo";
 import styles from "./Navbar.module.css";
  
 export default function Navbar() {
@@ -41,9 +42,7 @@ export default function Navbar() {
         <div className="grid h-[64px] grid-cols-2 items-center px-4 md:h-[70px] md:grid-cols-3 md:px-6">
           {/* Logo */}
           <div className="flex justify-start">
-            <Link href="/landing" className={`${styles.brand} text-2xl font-bold text-[#173F4B]`}>
-              Travio<span className="text-[#173F4B]">.</span>
-            </Link>
+            <BrandLogo className={`${styles.brand} text-2xl font-bold`} markSize={39} />
           </div>
  
           {/* Center navigation (Desktop only) */}

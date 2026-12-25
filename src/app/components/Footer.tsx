@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUp, ChevronRight, Mail, Plane } from "lucide-react";
 import { FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import BrandLogo from "./BrandLogo";
 
 const quickLinks = [
   { label: "Home", href: "/landing" },
@@ -43,7 +44,7 @@ export default function Footer() {
 
       <div className="relative mx-auto grid max-w-7xl gap-10 px-6 pb-14 pt-14 sm:px-8 md:grid-cols-2 lg:grid-cols-[1.35fr_.8fr_.9fr_1fr] lg:gap-12 lg:pb-16 lg:pt-16">
         <div>
-          <Link href="/landing" className="inline-flex items-center gap-2 text-3xl font-extrabold tracking-tight text-white"><Plane className="-rotate-12 text-teal-400" size={30}/>Travio<span className="-ml-2 text-teal-400">.</span></Link>
+          <BrandLogo tone="light" className="text-3xl font-extrabold tracking-tight" markSize={43} />
           <p className="mt-4 max-w-sm text-sm leading-6 text-slate-300">Explore the world, one journey at a time. Discover destinations, plan your next trip, and travel smarter with Travio.</p>
           <div className="mt-5 flex gap-2.5">
             {socials.map(({ label, href, Icon }) => <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="grid h-9 w-9 place-items-center rounded-full bg-white/[0.08] text-slate-100 transition hover:bg-teal-500 hover:text-white"><Icon size={15}/></a>)}
