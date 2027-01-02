@@ -1,6 +1,7 @@
 import "server-only";
 
-import { execute, queryOne, queryRows } from "@/lib/database";
+import { execute, queryOne, queryRows, runDbTransaction } from "@/lib/database";
+import { ensureDemoTrips } from "@/lib/demo-trips";
 
 export type TripActivity = { activity: string; date: string };
 export type UserTrip = {
@@ -17,7 +18,7 @@ export type UserTrip = {
   activities: TripActivity[];
   maxTravelers: number;
 };
-export type ExploreTrip = UserTrip & { hostUserId: number; hostName: string; participantCount: number };
+export type ExploreTrip = UserTrip & { hostUserId: number; hostName: string; participantCount: number; isDemo: boolean };
 export type TripJoinRequest = { id: number; tripId: number; tripName: string; destination: string; travelerName: string; travelerEmail: string; status: "requested" | "accepted" | "declined"; createdAt: string };
 
 type TripRow = {
@@ -63,8 +64,11 @@ function toUserTrip(row: TripRow): UserTrip {
 export async function listUserTrips(userId: number): Promise<UserTrip[]> {
   const rows = await queryRows<TripRow>(`
     SELECT id, title, destination, start_date, end_date, status, image, activities_json, max_travelers
-    FROM trips WHERE user_id = ? ORDER BY start_date ASC, id DESC
-  `, userId);
+    FROM trips WHERE user_id = ? OR EXISTS (
+      SELECT 1 FROM trip_participants WHERE trip_participants.trip_id = trips.id
+        AND trip_participants.user_id = ? AND trip_participants.status = 'accepted'
+    ) ORDER BY start_date ASC, id DESC
+  `, userId, userId);
   return rows.map(toUserTrip);
 }
 
@@ -90,13 +94,13 @@ export async function createUserTrip(input: {
   return toUserTrip(row);
 }
 
-function withParticipants(row: TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string }): ExploreTrip {
-  return { ...toUserTrip(row), hostUserId:Number(row.host_user_id), hostName:row.host_name, participantCount:Number(row.participant_count) };
+function withParticipants(row: TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string; demo_key?: string | null }): ExploreTrip {
+  return { ...toUserTrip(row), hostUserId:Number(row.host_user_id), hostName:row.host_name, participantCount:Number(row.participant_count), isDemo:Boolean(row.demo_key) };
 }
 
 const exploreTripQuery = `
   SELECT trips.id, trips.title, trips.destination, trips.start_date, trips.end_date,
-    trips.status, trips.image, trips.activities_json, trips.max_travelers,
+    trips.status, trips.image, trips.activities_json, trips.max_travelers, trips.demo_key,
     users.id AS host_user_id, users.name AS host_name,
     (SELECT COUNT(*) FROM trip_participants
       WHERE trip_participants.trip_id = trips.id AND trip_participants.status IN ('requested','accepted')) AS participant_count
@@ -104,8 +108,10 @@ const exploreTripQuery = `
 `;
 
 export async function listExploreTrips(currentUserId?: number): Promise<ExploreTrip[]> {
-  const sql = `${exploreTripQuery} WHERE trips.status = 'upcoming' ${currentUserId ? "AND trips.user_id != ?" : ""} ORDER BY trips.start_date ASC, trips.id DESC`;
-  const rows = (currentUserId ? await queryRows(sql, currentUserId) : await queryRows(sql)) as (TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string })[];
+  await ensureDemoTrips();
+  const today = new Date().toISOString().slice(0, 10);
+  const sql = `${exploreTripQuery} WHERE trips.status = 'upcoming' AND trips.start_date >= ? ${currentUserId ? "AND trips.user_id != ?" : ""} ORDER BY trips.start_date ASC, trips.id DESC`;
+  const rows = (currentUserId ? await queryRows(sql, today, currentUserId) : await queryRows(sql, today)) as (TripRow & { host_user_id:number | string; host_name:string; participant_count:number | string; demo_key?: string | null })[];
   return rows.map(withParticipants);
 }
 
@@ -114,22 +120,32 @@ export async function getExploreTrip(id: number): Promise<ExploreTrip | null> {
   return row ? withParticipants(row) : null;
 }
 
-export async function requestToJoinTrip(tripId:number,userId:number): Promise<"requested" | "already-requested" | "already-joined" | "not-found" | "own-trip" | "full" | "not-upcoming"> {
-  const trip = await queryOne<{ user_id:number; status:UserTrip["status"]; max_travelers:number }>("SELECT user_id, status, max_travelers FROM trips WHERE id = ?", tripId);
-  if (!trip) return "not-found";
-  if (trip.user_id === userId) return "own-trip";
-  if (trip.status !== "upcoming") return "not-upcoming";
-  const existing = await queryOne<{ status: "requested" | "accepted" | "declined" }>("SELECT status FROM trip_participants WHERE trip_id = ? AND user_id = ?", tripId,userId);
-  if (existing?.status === "requested") return "already-requested";
-  if (existing?.status === "accepted") return "already-joined";
-  const count = await queryOne<{ count:number }>("SELECT COUNT(*) AS count FROM trip_participants WHERE trip_id = ? AND status IN ('requested','accepted')", tripId) as { count:number };
-  if (Number(count.count) >= trip.max_travelers - 1) return "full";
-  if (existing?.status === "declined") {
-    await execute("UPDATE trip_participants SET status = 'requested', created_at = CURRENT_TIMESTAMP WHERE trip_id = ? AND user_id = ?", [tripId,userId]);
-  } else {
-    await execute("INSERT INTO trip_participants (trip_id, user_id, status) VALUES (?, ?, 'requested')", [tripId,userId]);
-  }
-  return "requested";
+export async function requestToJoinTrip(tripId:number,userId:number): Promise<"requested" | "joined-demo" | "already-requested" | "already-joined" | "not-found" | "own-trip" | "full" | "not-upcoming"> {
+  return runDbTransaction(async db => {
+    const trip = await db.queryOne<{ user_id:number; status:UserTrip["status"]; start_date:string; max_travelers:number; places_reserved:number; demo_key:string | null }>(
+      `SELECT user_id, status, start_date, max_travelers, places_reserved, demo_key FROM trips WHERE id = ?${db.isPostgres ? " FOR UPDATE" : ""}`, tripId);
+    if (!trip) return "not-found";
+    if (Number(trip.user_id) === userId) return "own-trip";
+    if (trip.status !== "upcoming" || trip.start_date < new Date().toISOString().slice(0, 10)) return "not-upcoming";
+    const existing = await db.queryOne<{ status: "requested" | "accepted" | "declined" }>("SELECT status FROM trip_participants WHERE trip_id = ? AND user_id = ?", tripId, userId);
+    if (existing?.status === "requested") {
+      if (trip.demo_key) {
+        await db.execute("UPDATE trip_participants SET status = 'accepted' WHERE trip_id = ? AND user_id = ?", [tripId, userId]);
+        return "joined-demo";
+      }
+      return "already-requested";
+    }
+    if (existing?.status === "accepted") return "already-joined";
+    if (Number(trip.places_reserved) >= Number(trip.max_travelers) - 1) return "full";
+    const participantStatus = trip.demo_key ? "accepted" : "requested";
+    if (existing?.status === "declined") {
+      await db.execute("UPDATE trip_participants SET status = ?, created_at = CURRENT_TIMESTAMP WHERE trip_id = ? AND user_id = ?", [participantStatus, tripId, userId]);
+    } else {
+      await db.execute("INSERT INTO trip_participants (trip_id, user_id, status) VALUES (?, ?, ?)", [tripId, userId, participantStatus]);
+    }
+    await db.execute("UPDATE trips SET places_reserved = places_reserved + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [tripId]);
+    return trip.demo_key ? "joined-demo" : "requested";
+  });
 }
 
 export async function listTripJoinRequests(hostId: number): Promise<TripJoinRequest[]> {
@@ -145,9 +161,14 @@ export async function listTripJoinRequests(hostId: number): Promise<TripJoinRequ
 }
 
 export async function updateTripJoinRequest(requestId: number, hostId: number, status: "accepted" | "declined"): Promise<boolean> {
-  const result = await execute(`
-    UPDATE trip_participants SET status = ?
-    WHERE id = ? AND status = 'requested' AND trip_id IN (SELECT id FROM trips WHERE user_id = ?)
-  `, [status, requestId, hostId], true);
-  return result.changes > 0;
+  return runDbTransaction(async db => {
+    const request = await db.queryOne<{ trip_id:number }>(`SELECT trip_id FROM trip_participants
+      WHERE id = ? AND status = 'requested' AND trip_id IN (SELECT id FROM trips WHERE user_id = ?)`, requestId, hostId);
+    if (!request) return false;
+    const trip = await db.queryOne<{ places_reserved:number }>(`SELECT places_reserved FROM trips WHERE id = ?${db.isPostgres ? " FOR UPDATE" : ""}`, request.trip_id);
+    if (!trip) return false;
+    const result = await db.execute("UPDATE trip_participants SET status = ? WHERE id = ? AND status = 'requested'", [status, requestId]);
+    if (result.changes > 0 && status === "declined") await db.execute("UPDATE trips SET places_reserved = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [Math.max(0, Number(trip.places_reserved) - 1), request.trip_id]);
+    return result.changes > 0;
+  });
 }

@@ -1,27 +1,25 @@
 ﻿"use client";
  
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AiOutlineCheckCircle } from "react-icons/ai";
 import { UserData } from "../type/type";
  
 /* Confetti component for celebration effect */
 const Confetti = () => {
-  const confetti = useMemo(() => {
-    return Array.from({ length: 50 }, (_, i) => ({
+  const confetti = Array.from({ length: 50 }, (_, i) => ({
       id: i,
-      left: Math.random() * 100,
-      delay: Math.random() * 0.3,
-      duration: 2 + Math.random() * 1,
-      color: [
+      left: (i * 37) % 100,
+      delay: ((i * 7) % 30) / 100,
+      duration: 2 + ((i * 13) % 10) / 10,
+      color: ([
         "bg-red-400",
         "bg-yellow-400",
         "bg-blue-400",
         "bg-green-400",
         "bg-pink-400",
-      ][Math.floor(Math.random() * 5)],
+      ][i % 5]),
     }));
-  }, []);
  
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden">

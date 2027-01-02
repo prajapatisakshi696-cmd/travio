@@ -30,6 +30,7 @@ export default function TripDetailsPage() {
     } finally { setLoading(false); }
   }, [params.id]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- async API response populates trip details.
   useEffect(() => { void loadTrip(); }, [loadTrip]);
 
   async function joinTrip() {

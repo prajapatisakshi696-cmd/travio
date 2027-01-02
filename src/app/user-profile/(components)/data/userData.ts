@@ -1,7 +1,3 @@
-interface Props {
-  userData: any;
-}
-
 export const userData = {
   name: "Traveler",
   location: "Add your location",

@@ -13,10 +13,14 @@ const EditTravelPref = () => {
     const saved = localStorage.getItem("profileData");
     if (saved) {
       const parsed = JSON.parse(saved);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate preferences from browser storage.
       setSelectedInterests(parsed.interests || []);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate preferences from browser storage.
       setSelectedLanguages(parsed.languages || []);
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- provide defaults before the user edits preferences.
       setSelectedInterests(userData.PersonalInfo.interests);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- provide defaults before the user edits preferences.
       setSelectedLanguages(userData.PersonalInfo.languages);
     }
   }, []);

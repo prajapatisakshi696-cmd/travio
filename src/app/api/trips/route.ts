@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { findSessionUser, sessionCookieName } from "@/lib/auth";
 import { createUserTrip, listUserTrips, type TripActivity } from "@/lib/trips";
+import { consumeRequestLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -27,6 +28,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const rate = await consumeRequestLimit(request, "trip-create", 10, 60 * 60 * 1000);
+  if (!rate.allowed) return NextResponse.json({ error: "You have created several trips recently. Try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Sign in to save a trip." }, { status: 401 });
 

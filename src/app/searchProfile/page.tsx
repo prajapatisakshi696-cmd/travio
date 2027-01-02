@@ -16,6 +16,7 @@ export default function SearchProfile() {
   const [style,setStyle]=useState("");
   const [interest,setInterest]=useState("");
   const [horizon,setHorizon]=useState("");
+  const [horizonReferenceTime,setHorizonReferenceTime]=useState(0);
   const [groupLimit,setGroupLimit]=useState(20);
   const [showFilters,setShowFilters]=useState(true);
   const [trips,setTrips]=useState<Trip[]>([]);
@@ -33,6 +34,7 @@ export default function SearchProfile() {
     }catch(error){setLoadError(error instanceof Error?error.message:"Could not load trips.");}
     finally{setLoading(false);}
   },[]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- async API response populates trips.
   useEffect(()=>{void loadTrips();},[loadTrips]);
 
   const visibleTrips=useMemo(()=>trips.filter(trip=>{
@@ -41,11 +43,11 @@ export default function SearchProfile() {
     const styleKeywords:Record<string,string[]>={adventure:["hike","trek","adventure","mountain","camp","raft"],culture:["culture","museum","history","heritage","food","temple"],relaxed:["beach","coast","relax","spa","sunset","island"]};
     const matchesStyle=!style||styleKeywords[style].some(word=>keywords.includes(word));
     const matchesInterest=!interest||trip.activities.some(item=>item.activity.toLowerCase().includes(interest.toLowerCase()));
-    const daysToGo=(new Date(`${trip.startDate}T00:00:00`).getTime()-Date.now())/(1000*60*60*24);
+    const daysToGo=(new Date(`${trip.startDate}T00:00:00`).getTime()-horizonReferenceTime)/(1000*60*60*24);
     const matchesHorizon=!horizon||(horizon==="30"?daysToGo<=30:daysToGo<=90);
     const matchesGroup=tab==="all"||(tab==="small"?trip.maxTravelers<=4:tab==="large"?trip.maxTravelers>4:trip.participantCount<trip.maxTravelers-1);
     return matchesQuery&&matchesStyle&&matchesInterest&&matchesHorizon&&matchesGroup&&trip.maxTravelers<=groupLimit;
-  }),[trips,query,style,interest,horizon,tab,groupLimit]);
+  }),[trips,query,style,interest,horizon,horizonReferenceTime,tab,groupLimit]);
 
   useLayoutEffect(()=>{
     const root=pageRef.current;if(!root||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -56,7 +58,7 @@ export default function SearchProfile() {
     },root);return()=>ctx.revert();
   },[visibleTrips]);
 
-  const clearFilters=()=>{setQuery("");setTab("all");setStyle("");setInterest("");setHorizon("");setGroupLimit(20);};
+  const clearFilters=()=>{setQuery("");setTab("all");setStyle("");setInterest("");setHorizon("");setHorizonReferenceTime(0);setGroupLimit(20);};
 
   return <main ref={pageRef} className={styles.page}>
     <header className={styles.intro}><div><p className={styles.eyebrow}><Compass size={15}/> FIND YOUR NEXT TRAVEL CREW</p><h1>Discover trips worth taking.</h1><p className={styles.introText}>Browse traveler plans and clearly marked sample itineraries, find your crew, and request a place.</p></div><label className={styles.search}><Search size={18}/><input aria-label="Search trips" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search destinations or activities"/></label></header>
@@ -68,7 +70,7 @@ export default function SearchProfile() {
         <div className={`${styles.filterFields} ${showFilters?"":styles.collapsed}`}>
           <FilterSelect label="Travel style" value={style} onChange={setStyle} options={[["","Any style"],["adventure","Adventure"],["culture","Culture & heritage"],["relaxed","Relaxed & coastal"]]}/>
           <FilterSelect label="Activity" value={interest} onChange={setInterest} options={[["","Any activity"],["hike","Hiking & trekking"],["food","Food & local culture"],["beach","Beach & coast"],["museum","Museums & history"]]}/>
-          <FilterSelect label="Departure" value={horizon} onChange={setHorizon} options={[["","Any date"],["30","Within 30 days"],["90","Within 90 days"]]}/>
+          <FilterSelect label="Departure" value={horizon} onChange={value=>{setHorizon(value);setHorizonReferenceTime(Date.now());}} options={[["","Any date"],["30","Within 30 days"],["90","Within 90 days"]]}/>
           <div className={styles.ratingControl}><div><span>Maximum group size</span><b>{groupLimit}</b></div><input aria-label="Maximum group size" type="range" min="2" max="20" step="1" value={groupLimit} onChange={event=>setGroupLimit(Number(event.target.value))}/></div>
         </div><div className={styles.tip}><strong>Join with confidence</strong><br/>Your request goes to the trip host. You can review dates and plans before asking to join.</div>
       </aside>

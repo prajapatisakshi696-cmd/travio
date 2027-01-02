@@ -18,10 +18,11 @@ const EmergContact = () => {
     const [emergContact, setemergContact] = useState<EmergencyContact>(userData.EmergencyContact);
   
     // ✅ Merge localStorage over default (Meloni Yadav)
-    useEffect(() => {
+  useEffect(() => {
       const saved = localStorage.getItem("EmergencyContact");
       if (saved) {
         const parsed = JSON.parse(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate emergency contact from browser storage.
         setemergContact({
           ...userData.EmergencyContact,   // 👈 default (Meloni Yadav)
           ...parsed,     // 👈 edited values override

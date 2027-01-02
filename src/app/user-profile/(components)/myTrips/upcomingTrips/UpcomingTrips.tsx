@@ -19,6 +19,7 @@ export default function PastTrips({ trip }: TripCardProps) {
    useEffect(() => {
   const saved = localStorage.getItem("trips");
   if (saved) {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate trips from browser storage.
     setTrips(JSON.parse(saved) as Trip[]);
   }
 }, []);

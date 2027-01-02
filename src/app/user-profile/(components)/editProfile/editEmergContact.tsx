@@ -5,7 +5,7 @@ import { userData } from "@/app/user-profile/(components)/data/userData";
 
 
 
-export default function editEmergContact() {
+export default function EditEmergContact() {
   const [data, setData] = useState({
     name: userData.EmergencyContact.name,
     relation: userData.EmergencyContact.relation,
@@ -17,6 +17,7 @@ export default function editEmergContact() {
   useEffect(() => {
     const saved = localStorage.getItem("EmergencyContact");
     if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the editable form from browser storage.
       setData({
         ...userData,           
         ...JSON.parse(saved),  

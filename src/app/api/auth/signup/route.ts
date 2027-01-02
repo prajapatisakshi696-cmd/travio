@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { createUser, issueSession, sessionCookieName, sessionCookieOptions } from "@/lib/auth";
+import { consumeRequestLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const rate = await consumeRequestLimit(request, "signup", 5, 60 * 60 * 1000);
+  if (!rate.allowed) return NextResponse.json({ error: "Too many sign-up attempts. Try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
   let body: unknown;
   try {
     body = await request.json();

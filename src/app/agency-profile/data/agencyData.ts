@@ -1,18 +1,18 @@
 export const agency = {
-  name: "Group F explorers",
-  location: "Delhi, India",
-  rating: 4.9,
-  reviewsCount: 1240,
-  verified: true,
+  name: "Travio Partner Demo",
+  location: "India",
+  rating: 0,
+  reviewsCount: 0,
+  verified: false,
   banner: "/Banner.jpg",
   about:
-    "Group F explorers is a premium travel agency offering carefully curated domestic and international travel experiences.",
-  experience: "10+ years in curated travel planning",
-  philosophy: "Travel with comfort, authenticity, and purpose",
+    "This sample profile shows how a travel partner could present services on Travio.",
+  experience: "Sample partner profile",
+  philosophy: "Add verified agency details before publishing",
   stats: {
-    trips: 450,
-    travelers: 8200,
-    avgRating: 4.9,
+    trips: 0,
+    travelers: 0,
+    avgRating: 0,
   },
   services: [
     "Adventure Tours",
@@ -27,15 +27,13 @@ export const agency = {
     "Safety & Insurance Approved",
   ],
   contact: {
-    phone: "+91 98765 43210",
-    email: "contact@groupfexplorers.com",
-    response: "Responds within 24 hours",
+    phone: "",
+    email: "",
+    response: "Sample profile - contact details not configured",
   },
 };
 export const whyChooseUs = [
-  "10+ Years Experience",
-  "Verified & Trusted Agency",
-  "8,000+ Happy Travelers",
-  "Custom Travel Planning",
-  "24/7 Support",
+  "Sample service information",
+  "Partner verification not configured",
+  "Add real traveler statistics before publishing",
 ];

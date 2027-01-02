@@ -1,49 +1,28 @@
 import Image from "next/image";
+import type { agency } from "../data/agencyData";
 
 interface Props {
-  agency: any;
+  agency: typeof agency;
 }
 
 export default function AgencyBanner({ agency }: Props) {
   return (
     <section className="editorial-hero">
-      <Image
-        src={agency.banner}
-        alt="Agency cover"
-        fill
-        priority
-        className="hero-image"
-      />
-
+      <Image src={agency.banner} alt="Travel destination" fill priority className="hero-image" />
       <div className="hero-gradient" />
-
       <div className="hero-content">
-        <div className="trust-badges">
-             <span className="trust-badge verified">
-             ✔ Verified
-             </span>
-             <span className="trust-badge trusted">
-               ★ Trusted Partner
-             </span>
-        </div>
-
+        <div className="trust-badges"><span className="trust-badge">Sample agency profile</span></div>
         <h1>{agency.name}</h1>
         <p className="hero-location">{agency.location}</p>
-
-        <p className="hero-description">
-          Curated journeys designed with trust, comfort, and unforgettable
-          experiences at the core.
-        </p>
-
-        <div className="rating-badge mx-2">
+        <p className="hero-description">{agency.about}</p>
+        {agency.rating > 0 && (
+          <div className="rating-badge mx-2">
             <span className="star">★</span>
-            <span className="rating-value">4.9</span>
-            <span className="rating-text">(12,340 reviews)</span>
-        </div>
-
-        <button className="hero-cta">
-          Contact Agency
-        </button>
+            <span className="rating-value">{agency.rating}</span>
+            <span className="rating-text">({agency.reviewsCount} reviews)</span>
+          </div>
+        )}
+        <a href="#agency-contact" className="hero-cta">Contact Agency</a>
       </div>
     </section>
   );

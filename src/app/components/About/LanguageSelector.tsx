@@ -23,6 +23,8 @@ export default function LanguageSelector() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // This client-only flag prevents localStorage from causing an SSR hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const savedLang = localStorage.getItem("lang");
     if (savedLang && languages.find((l) => l.code === savedLang)) {

@@ -15,10 +15,11 @@ const ContactInfo = () => {
     const [profile, setProfile] = useState<ProfileData>(userData);
   
     // ✅ Merge localStorage over default (Meloni Yadav)
-    useEffect(() => {
+  useEffect(() => {
       const saved = localStorage.getItem("profileData");
       if (saved) {
         const parsed = JSON.parse(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate profile details from browser storage.
         setProfile({
           ...userData,   // 👈 default (Meloni Yadav)
           ...parsed,     // 👈 edited values override

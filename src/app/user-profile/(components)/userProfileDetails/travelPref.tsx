@@ -16,8 +16,10 @@ const TravelPref = () => {
   useEffect(() => {
     const saved = localStorage.getItem("profileData");
     if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate preferences from browser storage.
       setProfile(JSON.parse(saved));
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- provide default preferences when none are saved.
       setProfile({
         interests: userData.PersonalInfo.interests,
         languages: userData.PersonalInfo.languages,

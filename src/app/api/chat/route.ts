@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consumeRequestLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -23,6 +24,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const rate = await consumeRequestLimit(request, "chat", 30, 10 * 60 * 1000);
+  if (!rate.allowed) return NextResponse.json({ error: "You have sent several messages. Please wait a few minutes and try again." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
   let message: string;
   let threadId: string;
   try {

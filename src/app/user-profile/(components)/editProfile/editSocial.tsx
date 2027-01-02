@@ -16,6 +16,7 @@ export default function EditSocial() {
     useEffect(() => {
       const saved = localStorage.getItem("socialMedia");
       if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the editable form from browser storage.
         setData({
           ...userData.socialMedia,           // 👈 default (Meloni Yadav)
           ...JSON.parse(saved),  // 👈 edited values override

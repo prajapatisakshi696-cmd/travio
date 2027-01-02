@@ -22,9 +22,9 @@ export default function Testimonials() {
     <section className="testimonials-section">
       <div className="testimonials-inner">
         <header className="testimonials-heading">
-          <p className="testimonials-eyebrow"><Quote size={14}/> Notes from the road</p>
+          <p className="testimonials-eyebrow"><Quote size={14}/> Example traveler stories</p>
           <h2>What travelers <span>say</span></h2>
-          <p>Stories and impressions from people finding their way with Travio.</p>
+          <p>Illustrative sample content, not reviews from actual Travio travelers.</p>
         </header>
         <div className="testimonials-grid">
           {visibleTestimonials.map((item,index)=><article key={item.name} className="testimonial-card" style={{"--testimonial-index":index} as CSSProperties}>

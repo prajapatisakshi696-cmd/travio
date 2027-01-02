@@ -14,6 +14,7 @@ export default function Navbar() {
   const pathname = usePathname();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- close the menu when the route changes.
     setProfileMenuOpen(false);
     fetch("/api/auth/me")
       .then((response) => response.json())

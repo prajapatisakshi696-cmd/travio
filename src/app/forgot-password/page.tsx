@@ -1,92 +1,13 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { useState } from "react";
 
 export default function ForgotPassword() {
-  /* Form states */
-  const [contact, setContact] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  /* Submit handler - validate and send reset link */
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-
-    /* Clear previous messages */
-    setError("");
-
-    const trimmedContact = contact.trim();
-
-    /* Validate input is not empty */
-    if (!trimmedContact) {
-      setError("Please enter your email or phone number");
-      setLoading(false);
-      return;
-    }
-
-    /* Validation regex patterns */
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^[0-9]{10}$/;
-
-    /* Validate email format */
-    if (trimmedContact.includes("@") && !emailRegex.test(trimmedContact)) {
-      setError("Please enter a valid email address");
-      setLoading(false);
-      return;
-    }
-
-    /* Validate phone format */
-    if (!trimmedContact.includes("@") && !phoneRegex.test(trimmedContact)) {
-      setError("Please enter a valid 10-digit phone number");
-      setLoading(false);
-      return;
-    }
-
-    setError("Password reset is unavailable until email delivery is configured.");
-    setLoading(false);
-  };
-
-  return (
-    <div className="page-container">
-      {/* White Card */}
-      <div className="auth-card">
-        <h2 className="page-title">Forgot Password</h2>
-
-        <form onSubmit={handleSubmit}>
-          <label className="text-sm font-medium">Email or Phone</label>
-          <input
-            type="text"
-            placeholder="Enter your registered email or phone number"
-            className="w-full mt-1 mb-4 p-3 border focus:ring focus:ring-gray-300"
-            value={contact}
-            onChange={(e) => setContact(e.target.value)}
-          />
-
-          {/*  Error Message */}
-          {error && <p className="error-message mt-2">{error}</p>}
-
-          {/* Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary mt-5"
-          >
-            {loading ? "Sending..." : "Reset Password"}
-          </button>
-        </form>
-
-        {/* Back to login */}
-        <p className="text-sm text-gray-600 mt-5 cursor-pointer text-center">
-          <Link
-            href="/login-password"
-            className="text-primary font-medium hover:underline"
-          >
-            Back to Login
-          </Link>
-        </p>
-      </div>
-    </div>
-  );
+  const [email, setEmail] = useState(""); const [message, setMessage] = useState(""); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setLoading(true); setError(""); setMessage("");
+    try { const response = await fetch("/api/auth/password-reset/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Could not send reset link."); setMessage(data.message); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Could not send reset link."); } finally { setLoading(false); }
+  }
+  return <div className="page-container"><div className="auth-card"><h1 className="page-title">Forgot password</h1><p className="mb-5 text-sm text-slate-600">We’ll email a secure reset link if the account exists.</p><form onSubmit={submit}><label className="text-sm font-medium" htmlFor="email">Email</label><input id="email" type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} className="mb-4 mt-1 w-full rounded-lg border p-3" placeholder="you@example.com" />{error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}{message && <p role="status" className="mb-3 text-sm text-emerald-700">{message}</p>}<button disabled={loading} className="btn-primary mt-2">{loading ? "Sending…" : "Send reset link"}</button></form><p className="mt-5 text-center text-sm"><Link href="/login-password" className="font-medium text-primary hover:underline">Back to login</Link></p></div></div>;
 }
-

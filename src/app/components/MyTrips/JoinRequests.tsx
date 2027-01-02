@@ -18,6 +18,7 @@ export default function JoinRequests() {
       setRequests(Array.isArray(data.requests) ? data.requests : []);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load requests."); }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch hydrates the request list.
   useEffect(() => { void load(); }, [load]);
 
   async function review(id: number, status: "accepted" | "declined") {

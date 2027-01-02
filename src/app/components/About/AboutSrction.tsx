@@ -10,7 +10,7 @@ export default function AboutSection() {
       <h1 className="text-3xl font-bold text-gray-900 mb-6">About</h1>
       <p className="text-gray-600 leading-relaxed mb-6">
         Passionate traveler and cultural enthusiast, always seeking exciting shared travel adventures. 
-        I'm committed to creating unforgettable experiences and genuine connections around the globe.
+        I&apos;m committed to creating unforgettable experiences and genuine connections around the globe.
       </p>
       <LanguageSelector />
       <TravelStyle />

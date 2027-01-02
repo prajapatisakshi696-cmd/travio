@@ -29,9 +29,7 @@ export default function AgencyContactCard({ contact, whyChooseUs }: Props) {
           <p>{contact.response}</p>
         </div>
 
-        <button className="contact-btn small">
-          Message
-        </button>
+        <p className="text-sm text-slate-500">This demo profile has no live agency contact configured.</p>
       </div>
 
       {/* WHY CHOOSE US */}

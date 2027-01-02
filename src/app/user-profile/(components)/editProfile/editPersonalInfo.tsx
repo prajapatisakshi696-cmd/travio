@@ -16,6 +16,7 @@ export default function EditPersonalInfo() {
   useEffect(() => {
     const saved = localStorage.getItem("profileData");
     if (saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the editable form from browser storage.
       setData({
         ...userData,           // 👈 default (Meloni Yadav)
         ...JSON.parse(saved),  // 👈 edited values override

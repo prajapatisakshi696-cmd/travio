@@ -28,6 +28,7 @@ export default function UserProfilePage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async API response populates profile state.
     void loadProfile();
   }, [loadProfile]);
 
@@ -83,6 +84,7 @@ export default function UserProfilePage() {
             <div className="rounded-xl bg-[#EAF5F3] p-4"><dt className="text-sm text-gray-500">Name</dt><dd className="mt-1 font-medium text-gray-900">{user.name}</dd></div>
             <div className="rounded-xl bg-[#EAF5F3] p-4"><dt className="text-sm text-gray-500">Email address</dt><dd className="mt-1 break-all font-medium text-gray-900">{user.email}</dd></div>
           </dl>
+          <Link href="/user-profile/editProfile" className="mt-5 inline-flex rounded-xl bg-[#173F4B] px-5 py-3 font-semibold text-white transition hover:bg-[#12323E]">Edit profile</Link>
         </div>
       </section>
 

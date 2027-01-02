@@ -59,6 +59,9 @@ export default function AgencyProfilePage() {
       </section>
 
       <section className="mt-20">
+        <p className="mx-auto mb-5 max-w-4xl rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-center text-sm text-amber-900">
+          Demo preview: agency details, sample trips, and sample cards below are illustrative and are not verified partner listings.
+        </p>
         {/* Tabs */}
         <div className="flex justify-center mb-12">
           <div className="flex bg-[#173F4B] p-2 shadow-lg w-full max-w-5xl">
@@ -106,7 +109,7 @@ export default function AgencyProfilePage() {
       </section>
 
       {/* CONTACT FORM */}
-      <section className="mt-24 max-w-3xl mx-auto px-5">
+      <section id="agency-contact" className="mt-24 max-w-3xl mx-auto px-5">
         <AgencyContactForm />
       </section>
     </main>

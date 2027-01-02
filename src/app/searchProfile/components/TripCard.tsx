@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, MapPin, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Sparkles, Users } from "lucide-react";
 import styles from "./TripCard.module.css";
 
 export type TripData = {
@@ -16,6 +16,7 @@ export type TripData = {
   maxTravelers: number;
   hostName: string;
   participantCount: number;
+  isDemo: boolean;
 };
 
 export default function TripCard({ data }: { data: TripData }) {
@@ -40,6 +41,9 @@ export default function TripCard({ data }: { data: TripData }) {
       } else if (result.status === "already-requested") {
         setRequestState("requested");
         setMessage("Your request is already with the host.");
+      } else if (result.status === "joined") {
+        setRequestState("joined");
+        setMessage("You joined this sample trip. It is now in My Trips.");
       } else {
         setRequestState("requested");
         setMessage("Request sent to the trip host.");
@@ -55,6 +59,7 @@ export default function TripCard({ data }: { data: TripData }) {
 
   return <article className={styles.card}>
     <Link className={styles.cover} href={`/trips/${data.id}`} style={{ backgroundImage: `linear-gradient(180deg,transparent 35%,rgba(7,28,39,.76)),url("${data.image}")` }} aria-label={`View ${data.tripName}`}>
+      {data.isDemo && <span className={styles.sample}><Sparkles size={12}/> Sample trip</span>}
       <span className={styles.destination}><MapPin size={13}/>{data.destination}</span>
       <span className={styles.open}>{remaining} {remaining === 1 ? "place" : "places"} left</span>
     </Link>

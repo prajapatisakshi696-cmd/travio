@@ -22,10 +22,11 @@ const Social = () => {
     const [Social, setSocial] = useState<SocialMedia>(userData.socialMedia);
   
     // ✅ Merge localStorage over default (Meloni Yadav)
-    useEffect(() => {
+  useEffect(() => {
       const saved = localStorage.getItem("profileData");
       if (saved) {
         const parsed = JSON.parse(saved);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate social links from browser storage.
         setSocial({
           ...userData.socialMedia,   // 👈 default (Meloni Yadav)
           ...parsed.socialMedia,     // 👈 edited values override
