@@ -17,12 +17,13 @@ export type TripData = {
   hostName: string;
   participantCount: number;
   isDemo: boolean;
+  myRequestStatus?: "requested" | "accepted" | "declined" | null;
 };
 
 export default function TripCard({ data }: { data: TripData }) {
   const [joining, setJoining] = useState(false);
-  const [message, setMessage] = useState("");
-  const [requestState, setRequestState] = useState<"idle" | "requested" | "joined">("idle");
+  const [message, setMessage] = useState(data.myRequestStatus === "requested" ? "Your request is pending host approval." : "");
+  const [requestState, setRequestState] = useState<"idle" | "requested" | "joined">(data.myRequestStatus === "accepted" ? "joined" : data.myRequestStatus === "requested" ? "requested" : "idle");
   const remaining = Math.max(0, data.maxTravelers - data.participantCount - 1);
 
   async function requestJoin() {
@@ -41,15 +42,38 @@ export default function TripCard({ data }: { data: TripData }) {
       } else if (result.status === "already-requested") {
         setRequestState("requested");
         setMessage("Your request is already with the host.");
-      } else if (result.status === "joined") {
-        setRequestState("joined");
-        setMessage("You joined this sample trip. It is now in My Trips.");
       } else {
         setRequestState("requested");
-        setMessage("Request sent to the trip host.");
+        setMessage("Request sent. You’ll see Joined after the host accepts it.");
       }
     } catch {
       setMessage("Connection error. Please try again.");
+    } finally {
+      setJoining(false);
+    }
+  }
+
+  async function checkRequestStatus() {
+    setJoining(true);
+    try {
+      const response = await fetch(`/api/explore/trips/${data.id}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not check request status.");
+      if (result.trip.myRequestStatus === "accepted") {
+        setRequestState("joined");
+        setMessage("Your request was accepted. This trip is now in My Trips.");
+      } else if (result.trip.myRequestStatus === "declined") {
+        setRequestState("idle");
+        setMessage("The host declined this request. You can request again if plans change.");
+      } else if (result.trip.myRequestStatus === "requested") {
+        setRequestState("requested");
+        setMessage("Your request is still pending host approval.");
+      } else {
+        setRequestState("idle");
+        setMessage("No request is pending. You can request to join this trip.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not check request status.");
     } finally {
       setJoining(false);
     }
@@ -69,7 +93,12 @@ export default function TripCard({ data }: { data: TripData }) {
       <div className={styles.meta}><span><CalendarDays size={14}/>{date(data.startDate)} – {date(data.endDate)}</span><span><Users size={14}/>{data.participantCount + 1}/{data.maxTravelers} travelers</span></div>
       <div className={styles.tags}>{data.activities.slice(0, 3).map(({ activity }) => <span key={activity}>{activity}</span>)}{data.activities.length > 3 && <span>+{data.activities.length - 3}</span>}</div>
       {message && <p className={styles.message} role="status">{message}</p>}
-      <div className={styles.actions}><Link className={styles.details} href={`/trips/${data.id}`}>Trip details <ArrowUpRight size={15}/></Link><button type="button" onClick={requestJoin} disabled={joining || remaining === 0 || requestState !== "idle"}>{joining ? "Sending…" : requestState === "joined" ? "Joined" : requestState === "requested" ? "Request sent" : "Request to join"}</button></div>
+      <div className={styles.actions}>
+        <Link className={styles.details} href={`/trips/${data.id}`}>Trip details <ArrowUpRight size={15}/></Link>
+        <button type="button" onClick={requestState === "requested" ? checkRequestStatus : requestJoin} disabled={joining || (remaining === 0 && requestState === "idle") || requestState === "joined"}>
+          {joining ? "Please wait…" : requestState === "joined" ? "Joined" : requestState === "requested" ? "Request pending · Check" : "Request to join"}
+        </button>
+      </div>
     </div>
   </article>;
 }

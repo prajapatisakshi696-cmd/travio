@@ -17,7 +17,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     const result = await requestToJoinTrip(Number(id), user.id);
     if (result === "requested") return NextResponse.json({ status: result }, { status: 201 });
-    if (result === "joined-demo") return NextResponse.json({ status: "joined" }, { status: 201 });
     if (result === "already-requested" || result === "already-joined") {
       return NextResponse.json({ status: result });
     }

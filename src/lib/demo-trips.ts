@@ -44,38 +44,61 @@ function activitiesFor(activities: readonly string[], start: number, end: number
   return activities.map((activity, index) => ({ activity, date: dateAfter(start + Math.round(span * index / Math.max(activities.length - 1, 1))) }));
 }
 
-/** Creates stable sample trips once, on demand, so a fresh deployment is not empty. */
-export async function ensureDemoTrips() {
-  await runDbTransaction(async db => {
-    for (const demo of demos) {
-      await db.execute(`INSERT INTO users (name, email, password_hash, password_salt) VALUES (?, ?, ?, ?)
-        ON CONFLICT (email) DO NOTHING`, [
-        `${demo.host} (Sample host)`, demo.email, randomBytes(64).toString("hex"), randomBytes(16).toString("hex"),
-      ]);
-      const host = await db.queryOne<{ id: number }>("SELECT id FROM users WHERE email = ?", demo.email);
-      if (!host) continue;
+let initialization: Promise<void> | null = null;
 
-      // Attach the marker to trips previously created by the manual seed script.
-      await db.execute("UPDATE trips SET demo_key = ? WHERE user_id = ? AND title = ? AND demo_key IS NULL", [demo.key, host.id, demo.title]);
-      const existing = await db.queryOne<{ id: number; start_date: string; places_reserved: number }>(
-        "SELECT id, start_date, places_reserved FROM trips WHERE demo_key = ?", demo.key);
-      const startDate = dateAfter(demo.start);
-      const endDate = dateAfter(demo.end);
-      const activities = activitiesFor(demo.activities, demo.start, demo.end);
+/** Creates stable sample trips once per server instance, on demand. */
+export function ensureDemoTrips(): Promise<void> {
+  if (!initialization) {
+    initialization = seedDemoTrips().catch(error => {
+      initialization = null;
+      throw error;
+    });
+  }
+  return initialization;
+}
+
+async function seedDemoTrips() {
+  await runDbTransaction(async db => {
+    const userValues = demos.map(() => "(?, ?, ?, ?)").join(", ");
+    const userParameters = demos.flatMap(demo => [
+      `${demo.host} (Sample host)`, demo.email, randomBytes(64).toString("hex"), randomBytes(16).toString("hex"),
+    ]);
+    await db.execute(`INSERT INTO users (name, email, password_hash, password_salt) VALUES ${userValues}
+      ON CONFLICT (email) DO NOTHING`, userParameters);
+
+    const emails = demos.map(demo => demo.email);
+    const hosts = await db.queryRows<{ id: number; email: string }>(
+      `SELECT id, email FROM users WHERE email IN (${emails.map(() => "?").join(", ")})`, ...emails);
+    const hostByEmail = new Map(hosts.map(host => [host.email, host.id]));
+    const hostIds = demos.map(demo => hostByEmail.get(demo.email)).filter((id): id is number => id !== undefined);
+    if (!hostIds.length) return;
+
+    const existingRows = await db.queryRows<{ id: number; user_id: number; title: string; start_date: string; places_reserved: number; demo_key: string | null }>(
+      `SELECT id, user_id, title, start_date, places_reserved, demo_key FROM trips WHERE user_id IN (${hostIds.map(() => "?").join(", ")})`, ...hostIds);
+    const pendingInserts: (number | string)[] = [];
+    const insertRows: string[] = [];
+    for (const demo of demos) {
+      const hostId = hostByEmail.get(demo.email);
+      if (hostId === undefined) continue;
+      const existing = existingRows.find(row => row.demo_key === demo.key || (row.user_id === hostId && row.title === demo.title));
       if (existing) {
+        // Adopt trips made by the older manual seed command.
+        if (!existing.demo_key) await db.execute("UPDATE trips SET demo_key = ? WHERE id = ? AND demo_key IS NULL", [demo.key, existing.id]);
         if (existing.start_date < dateAfter(0) && Number(existing.places_reserved) === 0) {
           await db.execute(`UPDATE trips SET start_date = ?, end_date = ?, status = 'upcoming', activities_json = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?`, [startDate, endDate, JSON.stringify(activities), existing.id]);
+            WHERE id = ?`, [dateAfter(demo.start), dateAfter(demo.end), JSON.stringify(activitiesFor(demo.activities, demo.start, demo.end)), existing.id]);
         }
         continue;
       }
 
+      insertRows.push("(?, ?, ?, ?, ?, 'upcoming', ?, 0, ?, ?, ?)");
+      pendingInserts.push(hostId, demo.title, demo.destination, dateAfter(demo.start), dateAfter(demo.end), demo.group, demo.key, demo.image,
+        JSON.stringify(activitiesFor(demo.activities, demo.start, demo.end)));
+    }
+    if (insertRows.length) {
       await db.execute(`INSERT INTO trips
         (user_id, title, destination, start_date, end_date, status, max_travelers, places_reserved, demo_key, image, activities_json)
-        VALUES (?, ?, ?, ?, ?, 'upcoming', ?, 0, ?, ?, ?)
-        ON CONFLICT (demo_key) DO NOTHING`, [
-        host.id, demo.title, demo.destination, startDate, endDate, demo.group, demo.key, demo.image, JSON.stringify(activities),
-      ]);
+        VALUES ${insertRows.join(", ")} ON CONFLICT (demo_key) DO NOTHING`, pendingInserts);
     }
   });
 }
