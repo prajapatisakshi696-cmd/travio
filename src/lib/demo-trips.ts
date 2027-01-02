@@ -100,5 +100,9 @@ async function seedDemoTrips() {
         (user_id, title, destination, start_date, end_date, status, max_travelers, places_reserved, demo_key, image, activities_json)
         VALUES ${insertRows.join(", ")} ON CONFLICT (demo_key) DO NOTHING`, pendingInserts);
     }
+    // Older builds auto-accepted sample trip joins. They have no real host to approve them,
+    // so move those legacy rows back to pending instead of showing a false Joined state.
+    await db.execute(`UPDATE trip_participants SET status = 'requested'
+      WHERE status = 'accepted' AND trip_id IN (SELECT id FROM trips WHERE demo_key IS NOT NULL)`);
   });
 }
